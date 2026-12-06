@@ -1,0 +1,743 @@
+/* ==========================================================================
+   秘境迷宮 3D — Mobile-First Design System & Styles
+   Aesthetic: Warm Ancient Limestone Temple, Burnished Gold & Frosted Obsidian
+   ========================================================================== */
+
+:root {
+  --bg-deep: #12100e;
+  --surface-glass: rgba(24, 21, 18, 0.72);
+  --surface-glass-strong: rgba(20, 17, 14, 0.88);
+  --surface-elevated: rgba(38, 33, 28, 0.85);
+
+  --text-primary: #f5efe6;
+  --text-secondary: #b8aa99;
+  --text-muted: #827668;
+
+  --gold-main: #d8a657;
+  --gold-bright: #f2cb85;
+  --gold-dim: rgba(216, 166, 87, 0.24);
+  --teal-portal: #4ecdc4;
+  --teal-dim: rgba(78, 205, 196, 0.22);
+
+  --border-subtle: rgba(245, 239, 230, 0.12);
+  --border-gold: rgba(216, 166, 87, 0.36);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 9999px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  --font-display: 'Cinzel', 'Noto Serif TC', Georgia, serif;
+  --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+/* ==========================================================================
+   Main 3D Viewport
+   ========================================================================== */
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #241e18 0%, #100d0b 100%);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Subtle vignette overlay for cinematic depth */
+.vignette {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 52%,
+    rgba(10, 8, 6, 0.48) 100%
+  );
+  z-index: 2;
+}
+
+/* Center crosshair dot (subtle) */
+.reticle {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(245, 239, 230, 0.38);
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  transition: opacity var(--transition-fast);
+}
+
+/* ==========================================================================
+   Top HUD Bar
+   ========================================================================== */
+
+.hud-top {
+  position: absolute;
+  top: calc(12px + var(--safe-top));
+  left: calc(12px + var(--safe-left));
+  right: calc(12px + var(--safe-right));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+
+.hud-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-stat .label {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.hud-stat .value {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--border-subtle);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+  background: var(--surface-elevated);
+}
+
+.icon-btn.active {
+  border-color: var(--border-gold);
+  color: var(--gold-bright);
+}
+
+.icon-btn svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Compass Strip */
+.compass-wrap {
+  position: absolute;
+  top: calc(12px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(176px, 40vw);
+  height: 36px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  z-index: 9;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-soft);
+}
+
+.compass-strip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0%, black 22%, black 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 22%, black 78%, transparent 100%);
+}
+
+.compass-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.compass-marker.cardinal-n {
+  color: var(--gold-bright);
+}
+
+.compass-pointer {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--gold-main);
+}
+
+/* ==========================================================================
+   Minimap (Fog-of-War)
+   ========================================================================== */
+
+.minimap-container {
+  position: absolute;
+  top: calc(62px + var(--safe-top));
+  right: calc(12px + var(--safe-right));
+  width: 108px;
+  height: 108px;
+  border-radius: var(--radius-md);
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  padding: 6px;
+  z-index: 10;
+  cursor: pointer;
+  transition: width var(--transition-smooth), height var(--transition-smooth), transform var(--transition-fast);
+  overflow: hidden;
+}
+
+.minimap-container.expanded {
+  width: min(240px, 64vw);
+  height: min(240px, 64vw);
+}
+
+.minimap-container:active {
+  transform: scale(0.97);
+}
+
+#minimap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+}
+
+.minimap-badge {
+  position: absolute;
+  bottom: 5px;
+  right: 7px;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Toast Notification
+   ========================================================================== */
+
+.toast {
+  position: absolute;
+  top: calc(64px + var(--safe-top));
+  left: 50%;
+  transform: translate(-50%, -10px);
+  padding: 8px 16px;
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-full);
+  color: var(--gold-bright);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity var(--transition-smooth), transform var(--transition-smooth);
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   Mobile Touch Controls (Virtual Joystick & Action Cluster)
+   ========================================================================== */
+
+.controls-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Left Joystick Base */
+.joystick-base {
+  position: absolute;
+  bottom: calc(28px + var(--safe-bottom));
+  left: calc(26px + var(--safe-left));
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 239, 230, 0.06) 0%, rgba(20, 17, 14, 0.36) 100%);
+  border: 1.5px solid rgba(245, 239, 230, 0.16);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--transition-fast), border-color var(--transition-fast);
+  opacity: 0.85;
+}
+
+.joystick-base.active {
+  opacity: 1;
+  border-color: var(--border-gold);
+}
+
+.joystick-knob {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(242, 203, 133, 0.9), rgba(185, 132, 56, 0.78));
+  border: 1.5px solid rgba(255, 244, 224, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transform: translate(0, 0);
+  will-change: transform;
+}
+
+/* Right Action Cluster */
+.action-cluster {
+  position: absolute;
+  bottom: calc(30px + var(--safe-bottom));
+  right: calc(20px + var(--safe-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: var(--radius-full);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.action-btn:active {
+  transform: scale(0.94);
+}
+
+.action-btn.hint-btn {
+  border-color: var(--border-gold);
+  color: var(--gold-bright);
+}
+
+.action-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.look-hint {
+  position: absolute;
+  bottom: calc(16px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  color: rgba(245, 239, 230, 0.45);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.look-hint.hidden {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Overlays / Modals (Start, Pause, Victory)
+   ========================================================================== */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
+  background: radial-gradient(circle at 50% 35%, rgba(30, 24, 18, 0.78) 0%, rgba(12, 10, 8, 0.94) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 1;
+  transition: opacity var(--transition-smooth), visibility var(--transition-smooth);
+}
+
+.overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 390px;
+  background: linear-gradient(165deg, rgba(35, 30, 25, 0.92) 0%, rgba(19, 16, 13, 0.96) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px 24px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  text-align: center;
+  transform: translateY(0);
+  transition: transform var(--transition-smooth);
+}
+
+.overlay.hidden .modal-card {
+  transform: translateY(16px);
+}
+
+.brand-eyebrow {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--gold-main);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 6vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.modal-subtitle {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-bottom: 22px;
+}
+
+/* Difficulty Selector */
+.difficulty-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.diff-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 11px 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 239, 230, 0.04);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.diff-btn strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.diff-btn span {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  opacity: 0.75;
+}
+
+.diff-btn.selected {
+  background: var(--gold-dim);
+  border-color: var(--gold-main);
+  color: var(--gold-bright);
+}
+
+.diff-btn.selected strong {
+  color: var(--gold-bright);
+}
+
+/* Primary & Secondary Buttons */
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #e5b769 0%, #c68d3a 100%);
+  color: #19140e;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(216, 166, 87, 0.28);
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+  filter: brightness(0.95);
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(245, 239, 230, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.btn-secondary:active {
+  transform: scale(0.97);
+  background: rgba(245, 239, 230, 0.12);
+}
+
+/* Controls Guide on Start Screen */
+.guide-list {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.guide-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Victory Stats Row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.stat-box {
+  padding: 12px 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 239, 230, 0.04);
+  border: 1px solid var(--border-subtle);
+}
+
+.stat-box .stat-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.stat-box .stat-val {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+/* Sensitivity Slider in Pause Menu */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 239, 230, 0.04);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.setting-row input[type='range'] {
+  width: 120px;
+  accent-color: var(--gold-main);
+}
+
+/* ==========================================================================
+   Responsive Adjustments (Small Phones & Landscape Mode)
+   ========================================================================== */
+
+@media (max-width: 420px) {
+  .compass-wrap {
+    display: none;
+  }
+  .joystick-base {
+    width: 112px;
+    height: 112px;
+    bottom: calc(22px + var(--safe-bottom));
+    left: calc(18px + var(--safe-left));
+  }
+  .joystick-knob {
+    width: 44px;
+    height: 44px;
+  }
+  .minimap-container {
+    width: 94px;
+    height: 94px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .joystick-base {
+    width: 102px;
+    height: 102px;
+    bottom: calc(16px + var(--safe-bottom));
+  }
+  .joystick-knob {
+    width: 40px;
+    height: 40px;
+  }
+  .minimap-container {
+    width: 88px;
+    height: 88px;
+    top: calc(56px + var(--safe-top));
+  }
+  .modal-card {
+    padding: 18px 20px;
+    max-width: 420px;
+  }
+  .modal-subtitle {
+    margin-bottom: 12px;
+  }
+  .guide-list {
+    display: none;
+  }
+}
